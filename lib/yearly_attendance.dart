@@ -399,6 +399,7 @@ class _YearlyAttendanceScreenState extends State<YearlyAttendanceScreen> with Si
   }
 
   // --- PRO MODAL SHEET ---
+  // --- PRO MODAL SHEET (BUZILMAYDIGAN VERSIYA) ---
   void _showDetailedStatus(DateTime date, bool wasPresent, bool isSunday, bool isAbsent, bool isDark) {
     String dateStr = "${date.day}-${_getUzMonth(date.month)}, ${_getUzWeekday(date.weekday)}";
     String dateKey = "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
@@ -409,76 +410,157 @@ class _YearlyAttendanceScreenState extends State<YearlyAttendanceScreen> with Si
       isScrollControlled: true,
       builder: (context) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+          // Modal oyna balandligi juda kichik bo'lib qolmasligi uchun minHeight beramiz
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.75,
+            minHeight: 380,
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
             boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 40)],
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.min, // Kontentga qarab o'sadi
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(width: 50, height: 5, decoration: BoxDecoration(color: Colors.grey.withOpacity(0.3), borderRadius: BorderRadius.circular(10))),
-              const SizedBox(height: 30),
+              // Tepadagi chiziqcha
+              Container(
+                width: 40,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: BoxDecoration(
+                  color: Colors.grey.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
 
               // SANA HEADER
-              Text(dateStr, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: isDark ? Colors.white : Colors.black, letterSpacing: -0.5)),
+              Text(
+                dateStr,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+              ),
               const SizedBox(height: 25),
 
-              if (isSunday) _buildStatusInfo(CupertinoIcons.moon_stars_fill, Colors.blue, "Dam olish kuni", "Bugun maktabda darslar mavjud emas. Farzandingiz bilan mazmunli vaqt o'tkazing.", isDark),
-              if (isAbsent) _buildStatusInfo(CupertinoIcons.xmark_circle_fill, const Color(0xFFEF4444), "Maktabga kelmagan", "Ushbu o'quv kunida farzandingiz davomati qayd etilmadi. Sababini aniqlashtiring.", isDark),
-
-              if (wasPresent) ...[
-                const Text("KUNLIK HARAKATLAR", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.grey, letterSpacing: 1.2)),
-                const SizedBox(height: 20),
-                ..._yearlyGroupedData[dateKey]!.map((e) {
-                  bool isEntry = e['direction'] == 'Kirdi';
-                  String fullTime = e['event_time'].toString().split(' ')[1];
-                  int h = int.parse(fullTime.split(':')[0]);
-                  int m = int.parse(fullTime.split(':')[1]);
-                  bool isLate = isEntry && (h > 8 || (h == 8 && m > 0));
-
-                  Color statusColor = isLate ? Colors.orange : (isEntry ? Colors.green : const Color(0xFFEF4444));
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 15),
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: statusColor.withOpacity(0.2)),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: statusColor.withOpacity(0.1), shape: BoxShape.circle),
-                          child: Icon(isEntry ? CupertinoIcons.arrow_right_to_line_alt : CupertinoIcons.arrow_left_to_line_alt, color: statusColor, size: 20),
+              // ASOSIY QISM (Scrollable)
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      if (isSunday)
+                        _buildStatusInfo(
+                            CupertinoIcons.moon_stars_fill,
+                            Colors.blue,
+                            "Dam olish kuni",
+                            "Bugun maktabda darslar mavjud emas. Farzandingiz bilan mazmunli vaqt o'tkazing.",
+                            isDark
                         ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(isEntry ? (isLate ? "Kechikib kirdi" : "Maktabga kirdi") : "Maktabdan chiqdi", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: isLate ? Colors.orange : (isDark ? Colors.white : Colors.black))),
-                              Text(e['device'] ?? "Terminal", style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w500)),
-                            ],
+
+                      if (isAbsent && !isSunday)
+                        _buildStatusInfo(
+                            CupertinoIcons.xmark_circle_fill,
+                            const Color(0xFFEF4444),
+                            "Maktabga kelmagan",
+                            "Ushbu o'quv kunida farzandingiz davomati qayd etilmadi. Sababini aniqlashtiring.",
+                            isDark
+                        ),
+
+                      if (wasPresent) ...[
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 4, bottom: 15),
+                            child: Text(
+                              "KUNLIK HARAKATLAR",
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.grey,
+                                  letterSpacing: 1.2
+                              ),
+                            ),
                           ),
                         ),
-                        Text(fullTime.substring(0, 5), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: statusColor)),
+                        ..._yearlyGroupedData[dateKey]!.map((e) {
+                          bool isEntry = e['direction'] == 'Kirdi';
+                          String fullTime = e['event_time'].toString().split(' ')[1];
+                          int h = int.parse(fullTime.split(':')[0]);
+                          int m = int.parse(fullTime.split(':')[1]);
+                          bool isLate = isEntry && (h > 8 || (h == 8 && m > 0));
+
+                          Color statusColor = isLate ? Colors.orange : (isEntry ? Colors.green : const Color(0xFFEF4444));
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: statusColor.withOpacity(0.2)),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                      color: statusColor.withOpacity(0.1),
+                                      shape: BoxShape.circle
+                                  ),
+                                  child: Icon(
+                                    isEntry ? CupertinoIcons.arrow_right_circle_fill : CupertinoIcons.arrow_left_circle_fill,
+                                    color: statusColor,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 15),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isEntry ? (isLate ? "Kechikib kirdi" : "Maktabga kirdi") : "Maktabdan chiqdi",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                            color: isDark ? Colors.white : Colors.black
+                                        ),
+                                      ),
+                                      Text(
+                                        e['device'] ?? "Terminal",
+                                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  fullTime.substring(0, 5),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 18,
+                                      color: statusColor
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
                       ],
-                    ),
-                  );
-                }).toList(),
-              ],
-              const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         );
       },
     );
   }
-
   Widget _buildStatusInfo(IconData icon, Color color, String title, String sub, bool isDark) {
     return Container(
       padding: const EdgeInsets.all(30),
@@ -496,19 +578,200 @@ class _YearlyAttendanceScreenState extends State<YearlyAttendanceScreen> with Si
   }
 
   Widget _buildLockScreen(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final bgColor = isDark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC);
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: Stack(
+        alignment: Alignment.center,
         children: [
-          const Icon(CupertinoIcons.lock_shield_fill, size: 80, color: Color(0xFF4F46E5)),
-          const SizedBox(height: 24),
-          const Text('Premium Hisobot', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 32),
-          CupertinoButton.filled(child: const Text("Faollashtirish"), onPressed: () {}),
+          // 1. Orqa fondagi harakatlanuvchi nur (Glow effect)
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: const Duration(seconds: 10),
+            builder: (context, value, child) {
+              return Transform.rotate(
+                angle: value * 2 * 3.1415,
+                child: Container(
+                  width: 500,
+                  height: 500,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        const Color(0xFF4F46E5).withOpacity(0.12),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+
+          // 2. Orqaga qaytish tugmasi
+          Positioned(
+            top: 40,
+            left: 15,
+            child: SafeArea(
+              child: PremiumBouncingButton(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white10 : Colors.black12,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(CupertinoIcons.back, color: textColor, size: 22),
+                ),
+              ),
+            ),
+          ),
+
+          // 3. ASOSIY KONTENT (Xatosiz skrol)
+          SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 60),
+
+                // O'rta qism skrol bo'ladi (Overflow xatosi endi chiqmaydi)
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Column(
+                      children: [
+                        // Nafas oluvchi effektli ikonka
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0.95, end: 1.05),
+                          duration: const Duration(milliseconds: 2000),
+                          curve: Curves.easeInOutSine,
+                          builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                          child: Container(
+                            padding: const EdgeInsets.all(25),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF4F46E5).withOpacity(0.1),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF4F46E5).withOpacity(0.2),
+                                  blurRadius: 30,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              CupertinoIcons.star_circle_fill,
+                              size: 70,
+                              color: Color(0xFF4F46E5),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+
+                        Text(
+                          'Premium Imkoniyat',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            color: textColor,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        Text(
+                          'Farzandingizning yillik davomat tahlili va grafiklarini ochish uchun obunani faollashtiring.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 35),
+
+                        // IMKONIYATLAR (Ikonka nomlari Flutter versiyasiga moslandi)
+                        _buildModernFeature(CupertinoIcons.graph_circle, "Yillik statistik grafiklar", isDark),
+                        _buildModernFeature(CupertinoIcons.doc_text, "PDF hisobotlarni yuklash", isDark),
+                        _buildModernFeature(CupertinoIcons.infinite, "Cheksiz arxiv ma'lumotlari", isDark),
+                        _buildModernFeature(CupertinoIcons.bell, "Maxsus bildirishnomalar", isDark), // bell_badge o'rniga
+                        _buildModernFeature(CupertinoIcons.shield_fill, "Xavfsiz va tezkor kirish", isDark), // shield_check o'rniga
+
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // 4. Pastki qism: Faollashtirish tugmasi (Qotirilgan)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(30, 10, 30, 20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: PremiumBouncingButton(
+                      onTap: () {
+                        // To'lov mantiqi shu yerda
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF4F46E5).withOpacity(0.4),
+                              blurRadius: 15,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: Text(
+                            "HOZIR FAOLLASHTIRISH",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+
+  Widget _buildModernFeature(IconData icon, String title, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color(0xFF4F46E5), size: 24),
+          const SizedBox(width: 15),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
 }
 
 // ============================================================================

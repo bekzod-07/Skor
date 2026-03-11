@@ -1,15 +1,14 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'; // SystemUiOverlayStyle uchun shart
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'main.dart'; // Mavzuni o'zgartirish (themeNotifier) uchun
-import 'auth_screen.dart'; // Login sahifasiga o'tish uchun
+import 'main.dart';
+import 'auth_screen.dart';
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
 
 // ============================================================================
 // PREMIUM TOAST / NOTIFICATION TIZIMI
@@ -81,7 +80,6 @@ class PremiumToast {
 // PREMIUM SOZLAMALAR EKRANI
 // ============================================================================
 class SettingsScreen extends StatefulWidget {
-  // MA'LUMOT MAIN.DART DAN KELADI
   final Map<dynamic, dynamic>? selectedChild;
   const SettingsScreen({super.key, this.selectedChild});
 
@@ -202,90 +200,92 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subtitleColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
-        title: Text('Sozlamalar', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
-        centerTitle: true,
-      ),
-      body: Container(
-        decoration: BoxDecoration(gradient: bgGradient),
-        child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeController,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              physics: const BouncingScrollPhysics(),
-              children: [
-                Text('Hisob', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
-                const SizedBox(height: 12),
-                _buildSettingsGroup(
-                  isDark, cardColor,
-                  children: [
-                    // MANA SHU YERDAN TANLANGAN BOLA MA'LUMOTI UZATILADI
-                    _buildSettingItem('Shaxsiy ma\'lumotlar', 'Farzandingiz ma\'lumotlari', CupertinoIcons.person_alt_circle_fill, const [Color(0xFF3B82F6), Color(0xFF2563EB)], isDark, textColor, subtitleColor,
-                        onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => PersonalInfoScreen(selectedChild: widget.selectedChild)))
-                    ),
-                    _buildDivider(isDark),
-                    _buildSettingItem('Farzandlar ro\'yxati', 'Barcha farzandlar holati', CupertinoIcons.person_2_fill, const [Color(0xFF8B5CF6), Color(0xFF6D28D9)], isDark, textColor, subtitleColor, onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => const StudentInfoScreen()))),
-                  ],
-                ),
-                const SizedBox(height: 24),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
+          title: Text('Sozlamalar', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
+          centerTitle: true,
+        ),
+        body: Container(
+          decoration: BoxDecoration(gradient: bgGradient),
+          child: SafeArea(
+            child: FadeTransition(
+              opacity: _fadeController,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                physics: const BouncingScrollPhysics(),
+                children: [
+                  Text('Hisob', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
+                  const SizedBox(height: 12),
+                  _buildSettingsGroup(
+                    isDark, cardColor,
+                    children: [
+                      _buildSettingItem('Shaxsiy ma\'lumotlar', 'Farzandingiz ma\'lumotlari', CupertinoIcons.person_alt_circle_fill, const [Color(0xFF3B82F6), Color(0xFF2563EB)], isDark, textColor, subtitleColor,
+                          onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => PersonalInfoScreen(selectedChild: widget.selectedChild)))
+                      ),
+                      _buildDivider(isDark),
+                      _buildSettingItem('Farzandlar ro\'yxati', 'Barcha farzandlar holati', CupertinoIcons.person_2_fill, const [Color(0xFF8B5CF6), Color(0xFF6D28D9)], isDark, textColor, subtitleColor, onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => const StudentInfoScreen()))),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
 
-                Text('Ilova sozlamalari', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
-                const SizedBox(height: 12),
-                _buildSettingsGroup(
-                  isDark, cardColor,
-                  children: [
-                    _buildToggleItem('Tungi rejim', 'Ko\'zni charchatmaydigan mavzu', CupertinoIcons.moon_stars_fill, const [Color(0xFF10B981), Color(0xFF059669)], themeNotifier.value == ThemeMode.dark, _toggleDarkMode, isDark, textColor, subtitleColor),
-                    _buildDivider(isDark),
-                    _buildToggleItem('Xabarnomalar', 'Kunlik hisobot va eslatmalar', CupertinoIcons.bell_fill, const [Color(0xFFF59E0B), Color(0xFFD97706)], isNotificationsEnabled, (val) async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('notifications', val);
-                      setState(() => isNotificationsEnabled = val);
-                      PremiumToast.show(context, 'Bildirishnomalar', val ? 'Xabarnomalar yoqildi' : 'Xabarnomalar o\'chirildi', val ? ToastType.success : ToastType.warning);
-                    }, isDark, textColor, subtitleColor),
-                    _buildDivider(isDark),
-                    _buildSettingItem('Ilova tili', 'O\'zbek tili', CupertinoIcons.globe, const [Color(0xFF0EA5E9), Color(0xFF0284C7)], isDark, textColor, subtitleColor, onTap: () => PremiumToast.show(context, 'Til sozlamalari', 'Boshqa tillar tez orada qo\'shiladi', ToastType.info)),
-                  ],
-                ),
-                const SizedBox(height: 24),
+                  Text('Ilova sozlamalari', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
+                  const SizedBox(height: 12),
+                  _buildSettingsGroup(
+                    isDark, cardColor,
+                    children: [
+                      _buildToggleItem('Tungi rejim', 'Ko\'zni charchatmaydigan mavzu', CupertinoIcons.moon_stars_fill, const [Color(0xFF10B981), Color(0xFF059669)], themeNotifier.value == ThemeMode.dark, _toggleDarkMode, isDark, textColor, subtitleColor),
+                      _buildDivider(isDark),
+                      _buildToggleItem('Xabarnomalar', 'Kunlik hisobot va eslatmalar', CupertinoIcons.bell_fill, const [Color(0xFFF59E0B), Color(0xFFD97706)], isNotificationsEnabled, (val) async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setBool('notifications', val);
+                        setState(() => isNotificationsEnabled = val);
+                        PremiumToast.show(context, 'Bildirishnomalar', val ? 'Xabarnomalar yoqildi' : 'Xabarnomalar o\'chirildi', val ? ToastType.success : ToastType.warning);
+                      }, isDark, textColor, subtitleColor),
+                      _buildDivider(isDark),
+                      _buildSettingItem('Ilova tili', 'O\'zbek tili', CupertinoIcons.globe, const [Color(0xFF0EA5E9), Color(0xFF0284C7)], isDark, textColor, subtitleColor, onTap: () => PremiumToast.show(context, 'Til sozlamalari', 'Boshqa tillar tez orada qo\'shiladi', ToastType.info)),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
 
-                Text('Qo\'shimcha', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
-                const SizedBox(height: 12),
-                _buildSettingsGroup(
-                  isDark, cardColor,
-                  children: [
-                    _buildSettingItem('Maxfiylik siyosati', 'Foydalanish shartlari', CupertinoIcons.doc_checkmark_fill, const [Color(0xFF64748B), Color(0xFF475569)], isDark, textColor, subtitleColor, onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => const PrivacyPolicyScreen()))),
-                  ],
-                ),
-                const SizedBox(height: 36),
+                  Text('Qo\'shimcha', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: subtitleColor, letterSpacing: 1.2)),
+                  const SizedBox(height: 12),
+                  _buildSettingsGroup(
+                    isDark, cardColor,
+                    children: [
+                      _buildSettingItem('Maxfiylik siyosati', 'Foydalanish shartlari', CupertinoIcons.doc_checkmark_fill, const [Color(0xFF64748B), Color(0xFF475569)], isDark, textColor, subtitleColor, onTap: () => Navigator.push(context, CupertinoPageRoute(builder: (context) => const PrivacyPolicyScreen()))),
+                    ],
+                  ),
+                  const SizedBox(height: 36),
 
-                PremiumBounce(
-                  onTap: _showLogoutDialog,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFE11D48)]),
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [BoxShadow(color: const Color(0xFFEF4444).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8))],
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(CupertinoIcons.power, color: Colors.white, size: 22),
-                        SizedBox(width: 10),
-                        Text('Hisobdan chiqish', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-                      ],
+                  PremiumBounce(
+                    onTap: _showLogoutDialog,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFE11D48)]),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [BoxShadow(color: const Color(0xFFEF4444).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8))],
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.power, color: Colors.white, size: 22),
+                          SizedBox(width: 10),
+                          Text('Hisobdan chiqish', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 60),
-              ],
+                  const SizedBox(height: 60),
+                ],
+              ),
             ),
           ),
         ),
@@ -371,7 +371,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
 }
 
 // ============================================================================
-// 1. TANLANGAN FARZANDNING SHAXSIY MA'LUMOTLARI EKRANI (INSTANT LOAD)
+// 1. SHAXSIY MA'LUMOTLAR EKRANI
 // ============================================================================
 class PersonalInfoScreen extends StatefulWidget {
   final Map<dynamic, dynamic>? selectedChild;
@@ -382,7 +382,6 @@ class PersonalInfoScreen extends StatefulWidget {
 }
 
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
-  // Text kontrollerlar
   final _firstNameCtrl = TextEditingController();
   final _lastNameCtrl = TextEditingController();
   final _schoolCtrl = TextEditingController();
@@ -395,7 +394,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     _populateInstantData();
   }
 
-  // API kutmasdan srazi ma'lumotni bosish (Juda tez ishlashi uchun)
   Future<void> _populateInstantData() async {
     if (widget.selectedChild != null) {
       String fullName = widget.selectedChild!['name'] ?? 'Noma\'lum';
@@ -407,7 +405,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       _classCtrl.text = widget.selectedChild!['sinf'] ?? 'Kiritilmagan';
     }
 
-    // Ota-ona raqamini xotiradan olish
     final prefs = await SharedPreferences.getInstance();
     String rawPhone = prefs.getString('phone') ?? '953281507';
     String cleanPhone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
@@ -430,12 +427,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   }
 
   void _showRestrictedAlert() {
-    PremiumToast.show(
-        context,
-        'Tahrirlash yopiq',
-        'Ma\'lumotlarni o\'zgartirish faqat maktab ma\'muriyati orqali amalga oshiriladi.',
-        ToastType.warning
-    );
+    PremiumToast.show(context, 'Tahrirlash yopiq', 'Ma\'lumotlarni o\'zgartirish faqat maktab ma\'muriyati orqali amalga oshiriladi.', ToastType.warning);
   }
 
   @override
@@ -444,82 +436,85 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     final bgGradient = isDark ? const LinearGradient(colors: [Color(0xFF0B0F19), Color(0xFF111827)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : const LinearGradient(colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)], begin: Alignment.topCenter, end: Alignment.bottomCenter);
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
-        title: Text('O\'quvchi profili', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
-        centerTitle: true,
-      ),
-      body: Container(
-        height: double.infinity,
-        decoration: BoxDecoration(gradient: bgGradient),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Center(
-                  child: PremiumBounce(
-                    onTap: _showRestrictedAlert,
-                    child: Stack(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.5), width: 2), boxShadow: [BoxShadow(color: const Color(0xFF3B82F6).withOpacity(0.2), blurRadius: 20, spreadRadius: 5)]),
-                          child: const CircleAvatar(radius: 50, backgroundColor: Color(0xFF1E293B), child: Icon(CupertinoIcons.person_fill, size: 50, color: Colors.white)),
-                        ),
-                        Positioned(
-                          bottom: 0, right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF64748B), Color(0xFF475569)]), shape: BoxShape.circle, border: Border.all(color: isDark ? const Color(0xFF0B0F19) : Colors.white, width: 3)),
-                            child: const Icon(CupertinoIcons.lock_fill, color: Colors.white, size: 16),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
+          title: Text('O\'quvchi profili', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
+          centerTitle: true,
+        ),
+        body: Container(
+          height: double.infinity,
+          decoration: BoxDecoration(gradient: bgGradient),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Center(
+                    child: PremiumBounce(
+                      onTap: _showRestrictedAlert,
+                      child: Stack(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.5), width: 2), boxShadow: [BoxShadow(color: const Color(0xFF3B82F6).withOpacity(0.2), blurRadius: 20, spreadRadius: 5)]),
+                            child: const CircleAvatar(radius: 50, backgroundColor: Color(0xFF1E293B), child: Icon(CupertinoIcons.person_fill, size: 50, color: Colors.white)),
                           ),
-                        )
-                      ],
+                          Positioned(
+                            bottom: 0, right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF64748B), Color(0xFF475569)]), shape: BoxShape.circle, border: Border.all(color: isDark ? const Color(0xFF0B0F19) : Colors.white, width: 3)),
+                              child: const Icon(CupertinoIcons.lock_fill, color: Colors.white, size: 16),
+                            ),
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-                _PremiumTextField(label: 'Ism', controller: _firstNameCtrl, icon: CupertinoIcons.person, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
-                const SizedBox(height: 16),
-                _PremiumTextField(label: 'Familiya', controller: _lastNameCtrl, icon: CupertinoIcons.person_2, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
-                const SizedBox(height: 16),
-                _PremiumTextField(label: 'Maktab nomi', controller: _schoolCtrl, icon: CupertinoIcons.building_2_fill, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
-                const SizedBox(height: 16),
-                _PremiumTextField(label: 'O\'qiyotgan sinfi', controller: _classCtrl, icon: CupertinoIcons.book_solid, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
-                const SizedBox(height: 16),
-                _PremiumTextField(label: 'Ota-ona telefon raqami', controller: _phoneCtrl, icon: CupertinoIcons.phone, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
+                  _PremiumTextField(label: 'Ism', controller: _firstNameCtrl, icon: CupertinoIcons.person, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
+                  const SizedBox(height: 16),
+                  _PremiumTextField(label: 'Familiya', controller: _lastNameCtrl, icon: CupertinoIcons.person_2, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
+                  const SizedBox(height: 16),
+                  _PremiumTextField(label: 'Maktab nomi', controller: _schoolCtrl, icon: CupertinoIcons.building_2_fill, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
+                  const SizedBox(height: 16),
+                  _PremiumTextField(label: 'O\'qiyotgan sinfi', controller: _classCtrl, icon: CupertinoIcons.book_solid, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
+                  const SizedBox(height: 16),
+                  _PremiumTextField(label: 'Ota-ona telefon raqami', controller: _phoneCtrl, icon: CupertinoIcons.phone, isDark: isDark, readOnly: true, onTap: _showRestrictedAlert),
 
-                const SizedBox(height: 40),
+                  const SizedBox(height: 40),
 
-                PremiumBounce(
-                  onTap: _showRestrictedAlert,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF64748B), Color(0xFF475569)]),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 15, offset: const Offset(0, 5))],
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(CupertinoIcons.lock_fill, color: Colors.white, size: 18),
-                        SizedBox(width: 8),
-                        Text('Tahrirlash yopiq', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
-                      ],
+                  PremiumBounce(
+                    onTap: _showRestrictedAlert,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF64748B), Color(0xFF475569)]),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 15, offset: const Offset(0, 5))],
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.lock_fill, color: Colors.white, size: 18),
+                          SizedBox(width: 8),
+                          Text('Tahrirlash yopiq', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 30),
-              ],
+                  const SizedBox(height: 30),
+                ],
+              ),
             ),
           ),
         ),
@@ -536,7 +531,14 @@ class _PremiumTextField extends StatelessWidget {
   final bool readOnly;
   final VoidCallback onTap;
 
-  const _PremiumTextField({required this.label, required this.controller, required this.icon, required this.isDark, required this.readOnly, required this.onTap});
+  const _PremiumTextField({
+    required this.label,
+    required this.controller,
+    required this.icon,
+    required this.isDark,
+    required this.readOnly,
+    required this.onTap
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -547,23 +549,21 @@ class _PremiumTextField extends StatelessWidget {
         const SizedBox(height: 8),
         GestureDetector(
           onTap: onTap,
-          child: AbsorbPointer(
-            absorbing: readOnly,
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1), width: 1),
-              ),
-              child: TextFormField(
-                controller: controller,
-                readOnly: readOnly,
-                style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.w600, fontSize: 15),
-                decoration: InputDecoration(
-                  prefixIcon: Icon(icon, color: Colors.grey, size: 20),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 18),
-                ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1), width: 1),
+            ),
+            child: TextFormField(
+              controller: controller,
+              enabled: false,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.w600, fontSize: 15),
+              decoration: InputDecoration(
+                prefixIcon: Icon(icon, color: Colors.grey, size: 20),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                disabledBorder: InputBorder.none,
               ),
             ),
           ),
@@ -603,9 +603,8 @@ class _StudentInfoScreenState extends State<StudentInfoScreen> with SingleTicker
 
   Future<void> _fetchChildrenData() async {
     final prefs = await SharedPreferences.getInstance();
-
-    final String token = prefs.getString('token') ?? 'nlDj7IiLomGjrWCu4SVmPeYaChPjlzrXCvTUrwtb8edOclaxpKeIOmV7RVrw6lT8fFg1cgGCmEr4Q7zv';
-    String rawPhone = prefs.getString('phone') ?? '953281507';
+    final String token = prefs.getString('token') ?? '';
+    String rawPhone = prefs.getString('phone') ?? '';
 
     String cleanPhone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleanPhone.startsWith('998')) {
@@ -621,9 +620,7 @@ class _StudentInfoScreenState extends State<StudentInfoScreen> with SingleTicker
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         if (data['status'] == 'ok' && data['children'] != null) {
-
           final List dynamicChildren = data['children'];
-
           final List<Map<String, dynamic>> cleanedList = dynamicChildren.map((child) => {
             "name": child["name"] ?? "Noma'lum",
             "school": child["school"] ?? "Maktab belgilanmagan",
@@ -664,41 +661,39 @@ class _StudentInfoScreenState extends State<StudentInfoScreen> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgGradient = isDark
-        ? const LinearGradient(colors: [Color(0xFF0B0F19), Color(0xFF111827)], begin: Alignment.topCenter, end: Alignment.bottomCenter)
-        : const LinearGradient(colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)], begin: Alignment.topCenter, end: Alignment.bottomCenter);
+    final bgGradient = isDark ? const LinearGradient(colors: [Color(0xFF0B0F19), Color(0xFF111827)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : const LinearGradient(colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)], begin: Alignment.topCenter, end: Alignment.bottomCenter);
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: PremiumBounce(
-            onTap: () => Navigator.pop(context),
-            child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
+          title: Text('Barcha farzandlar', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
+          centerTitle: true,
         ),
-        title: Text('Barcha farzandlar', style: TextStyle(fontWeight: FontWeight.w900, color: textColor)),
-        centerTitle: true,
-      ),
-      body: Container(
-        height: double.infinity,
-        decoration: BoxDecoration(gradient: bgGradient),
-        child: SafeArea(
-          child: _isLoading
-              ? const Center(child: CupertinoActivityIndicator(radius: 15))
-              : _filteredChildren.isEmpty
-              ? _buildEmptyState(isDark, textColor)
-              : FadeTransition(
-            opacity: _fadeController,
-            child: ListView.builder(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(20),
-              itemCount: _filteredChildren.length,
-              itemBuilder: (context, index) {
-                final child = _filteredChildren[index];
-                return _buildChildCard(child, isDark);
-              },
+        body: Container(
+          height: double.infinity,
+          decoration: BoxDecoration(gradient: bgGradient),
+          child: SafeArea(
+            child: _isLoading
+                ? const Center(child: CupertinoActivityIndicator(radius: 15))
+                : _filteredChildren.isEmpty
+                ? _buildEmptyState(isDark, textColor)
+                : FadeTransition(
+              opacity: _fadeController,
+              child: ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.all(20),
+                itemCount: _filteredChildren.length,
+                itemBuilder: (context, index) {
+                  final child = _filteredChildren[index];
+                  return _buildChildCard(child, isDark);
+                },
+              ),
             ),
           ),
         ),
@@ -917,7 +912,7 @@ class _StudentInfoScreenState extends State<StudentInfoScreen> with SingleTicker
 }
 
 // ============================================================================
-// MAXFIYLIK SIYOSATI EKRANI (PREMIUM)
+// MAXFIYLIK SIYOSATI EKRANI
 // ============================================================================
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -928,54 +923,57 @@ class PrivacyPolicyScreen extends StatelessWidget {
     final bgGradient = isDark ? const LinearGradient(colors: [Color(0xFF0B0F19), Color(0xFF111827)], begin: Alignment.topCenter, end: Alignment.bottomCenter) : const LinearGradient(colors: [Color(0xFFF8FAFC), Color(0xFFF1F5F9)], begin: Alignment.topCenter, end: Alignment.bottomCenter);
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(gradient: bgGradient),
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverAppBar(
-              expandedHeight: 120.0,
-              pinned: true,
-              backgroundColor: isDark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC),
-              elevation: 0,
-              leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
-              flexibleSpace: FlexibleSpaceBar(
-                titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-                title: Text('Maxfiylik siyosati', style: TextStyle(fontWeight: FontWeight.w900, color: textColor, fontSize: 18)),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: Container(
+          decoration: BoxDecoration(gradient: bgGradient),
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 120.0,
+                pinned: true,
+                backgroundColor: isDark ? const Color(0xFF0B0F19) : const Color(0xFFF8FAFC),
+                elevation: 0,
+                leading: PremiumBounce(onTap: () => Navigator.pop(context), child: Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05), shape: BoxShape.circle), child: Icon(CupertinoIcons.back, color: textColor))),
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
+                  title: Text('Maxfiylik siyosati', style: TextStyle(fontWeight: FontWeight.w900, color: textColor, fontSize: 18)),
+                ),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1)),
-                    boxShadow: isDark ? [] : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 20, offset: const Offset(0, 10))],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF10B981).withOpacity(0.15), shape: BoxShape.circle), child: const Icon(CupertinoIcons.shield_lefthalf_fill, color: Color(0xFF10B981), size: 32)),
-                      const SizedBox(height: 24),
-                      Text(
-                        "Ushbu ilova foydalanuvchilarning shaxsiy ma’lumotlarini hurmat qiladi va himoya qiladi. Biz sizning ismingiz, emailingiz va boshqa ma’lumotlaringizni faqat xizmat sifatini yaxshilash maqsadida ishlatamiz.\n\n"
-                            "• Ma’lumotlar uchinchi shaxslarga sotilmaydi yoki tarqatilmaydi.\n\n"
-                            "• Ilova xavfsizlikni ta’minlash uchun zamonaviy himoya texnologiyalaridan foydalanadi.\n\n"
-                            "• Foydalanuvchi o‘z ma’lumotlarini istalgan vaqtda yangilashi yoki o‘chirishni so‘rashi mumkin.\n\n"
-                            "Ilovadan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz.",
-                        style: TextStyle(fontSize: 15, color: isDark ? Colors.grey[300] : Colors.grey[700], height: 1.8, fontWeight: FontWeight.w500),
-                      ),
-                    ],
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1)),
+                      boxShadow: isDark ? [] : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 20, offset: const Offset(0, 10))],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF10B981).withOpacity(0.15), shape: BoxShape.circle), child: const Icon(CupertinoIcons.shield_lefthalf_fill, color: Color(0xFF10B981), size: 32)),
+                        const SizedBox(height: 24),
+                        Text(
+                          "Ushbu ilova foydalanuvchilarning shaxsiy ma’lumotlarini hurmat qiladi va himoya qiladi. Biz sizning ismingiz, emailingiz va boshqa ma’lumotlaringizni faqat xizmat sifatini yaxshilash maqsadida ishlatamiz.\n\n"
+                              "• Ma’lumotlar uchinchi shaxslarga sotilmaydi yoki tarqatilmaydi.\n\n"
+                              "• Ilova xavfsizlikni ta’minlash uchun zamonaviy himoya texnologiyalaridan foydalanadi.\n\n"
+                              "• Foydalanuvchi o‘z ma’lumotlarini istalgan vaqtda yangilashi yoki o‘chirishni so‘rashi mumkin.\n\n"
+                              "Ilovadan foydalanish orqali siz ushbu siyosatga rozilik bildirasiz.",
+                          style: TextStyle(fontSize: 15, color: isDark ? Colors.grey[300] : Colors.grey[700], height: 1.8, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 40)),
-          ],
+              const SliverToBoxAdapter(child: SizedBox(height: 40)),
+            ],
+          ),
         ),
       ),
     );
@@ -992,30 +990,31 @@ class PremiumBounce extends StatefulWidget {
 }
 
 class _PremiumBounceState extends State<PremiumBounce> with SingleTickerProviderStateMixin {
-  late double _scale;
   late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 100), lowerBound: 0.0, upperBound: 0.05)
-      ..addListener(() { setState(() {}); });
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 100));
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.92).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  void dispose() { _controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
-    _scale = 1 - _controller.value;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _controller.forward(),
-      onTapUp: (_) { _controller.reverse(); widget.onTap(); },
+      onTapUp: (_) => _controller.reverse(),
       onTapCancel: () => _controller.reverse(),
-      child: Transform.scale(scale: _scale, child: widget.child),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        widget.onTap();
+      },
+      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
     );
   }
 }

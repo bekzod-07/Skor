@@ -12,12 +12,16 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  shared_preferences: ^2.2.2
-  url_launcher: ^6.3.1
+  shared_preferences: ^2.2.3
+  url_launcher: ^6.3.2
   flutter_local_notifications: ^17.2.2
   timezone: ^0.9.4
   intl: ^0.19.0
   http: ^1.2.0 # <-- MANA SHU YERGA HTTP QO'SHILDI
+  provider: ^6.1.1
+  pinput: ^4.0.0 # 5 talik PIN input uchun eng yaxshi kutubxona
+  flutter_riverpod: ^2.5.1
+  crypto: ^3.0.3
 
 dev_dependencies:
   flutter_test:

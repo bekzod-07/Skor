@@ -159,7 +159,12 @@ class _WeeklyAttendanceScreenState extends State<WeeklyAttendanceScreen> with Si
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
+        // Balandlikni ekran o'lchamiga moslaymiz
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+          minHeight: 200,
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -168,8 +173,14 @@ class _WeeklyAttendanceScreenState extends State<WeeklyAttendanceScreen> with Si
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: Colors.grey.withOpacity(0.3), borderRadius: BorderRadius.circular(10)))),
-            const SizedBox(height: 24),
+            Center(
+              child: Container(
+                width: 40,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: BoxDecoration(color: Colors.grey.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
             Row(
               children: [
                 Container(
@@ -188,51 +199,55 @@ class _WeeklyAttendanceScreenState extends State<WeeklyAttendanceScreen> with Si
               ],
             ),
             const SizedBox(height: 24),
-            ...events.map((e) {
-              bool isEntry = e['direction'] == 'Kirdi';
-              DateTime eTime = DateTime.parse(e['event_time']);
-              String time = DateFormat('HH:mm').format(eTime);
-              bool isLateEntry = isEntry && (eTime.hour > 8 || (eTime.hour == 8 && eTime.minute > 0));
-              Color statusColor = isLateEntry ? const Color(0xFFF59E0B) : (isEntry ? const Color(0xFF10B981) : const Color(0xFFEF4444));
 
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: statusColor.withOpacity(0.2)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: statusColor.withOpacity(0.15), shape: BoxShape.circle),
-                      child: Icon(isEntry ? CupertinoIcons.arrow_right_to_line_alt : CupertinoIcons.arrow_left_to_line_alt, color: statusColor, size: 20),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            // SKROL BO'LADIGAN QISM
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: events.map((e) {
+                    bool isEntry = e['direction'] == 'Kirdi';
+                    DateTime eTime = DateTime.parse(e['event_time']);
+                    String time = DateFormat('HH:mm').format(eTime);
+                    bool isLateEntry = isEntry && (eTime.hour > 8 || (eTime.hour == 8 && eTime.minute > 0));
+                    Color statusColor = isLateEntry ? const Color(0xFFF59E0B) : (isEntry ? const Color(0xFF10B981) : const Color(0xFFEF4444));
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: statusColor.withOpacity(0.2)),
+                      ),
+                      child: Row(
                         children: [
-                          Text(isEntry ? (isLateEntry ? "Kechikib kirdi" : "Maktabga kirdi") : "Maktabdan chiqdi", style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: isDark ? Colors.white : Colors.black)),
-                          const SizedBox(height: 4),
-                          Text(e['device'] ?? "Terminal", style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w500)),
+                          Icon(isEntry ? CupertinoIcons.arrow_right_to_line_alt : CupertinoIcons.arrow_left_to_line_alt, color: statusColor, size: 20),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(isEntry ? (isLateEntry ? "Kechikib kirdi" : "Maktabga kirdi") : "Maktabdan chiqdi",
+                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: isDark ? Colors.white : Colors.black)),
+                                const SizedBox(height: 4),
+                                Text(e['device'] ?? "Terminal", style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w500)),
+                              ],
+                            ),
+                          ),
+                          Text(time, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: statusColor)),
                         ],
                       ),
-                    ),
-                    Text(time, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: statusColor)),
-                  ],
+                    );
+                  }).toList(),
                 ),
-              );
-            }).toList(),
-            const SizedBox(height: 20),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

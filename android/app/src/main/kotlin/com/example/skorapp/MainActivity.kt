@@ -1,5 +1,6 @@
-package com.example.skorapp
+package uz.skorapp.app
 
 import io.flutter.embedding.android.FlutterActivity
 
-class MainActivity : FlutterActivity()
+class MainActivity: FlutterActivity() {
+}
